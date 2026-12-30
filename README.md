@@ -55,3 +55,7 @@ Kendi Cloudflare hesabında yayınlamak için `npx wrangler d1 create <ad>` ile 
 - Bulmacalar: [Lichess açık veritabanı](https://database.lichess.org/), CC0.
 - Yazı tipleri: Pixelify Sans ve IBM Plex Mono, SIL Open Font License.
 - Taş çizimleri bu projeye özgüdür.
+
+## Lisans
+
+Bu proje öğrenmek için yapıldı ve açık kaynaktır: [GPL-3.0](LICENSE) ya da sonrası. Kullanabilir, değiştirebilir ve paylaşabilirsin; değiştirdiğin sürümü dağıtırsan kaynağını aynı lisansla açman gerekir.
