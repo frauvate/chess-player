@@ -1,0 +1,15 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "chess-player",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-29",
+  // Dosyalar önce sunulur; yalnızca karşılığı olmayan istekler (/api/*) Worker'a düşer.
+  "assets": { "directory": "./dist" },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "chess-player-sync",
+      "database_id": "bdea3779-aa58-429b-ae16-bc58e37c0a9e"
+    }
+  ]
+}
