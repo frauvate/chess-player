@@ -11,6 +11,7 @@ import { createKey, formatKey, normalizeKey } from '../core/sync.ts'
 /* Gerçek Worker kodu gerçek SQLite üzerinde; D1'in yalnızca kullanılan yüzü taklit edilir. */
 let sql: DatabaseSync
 let online = true
+let allow = 'true'
 
 function d1(db: DatabaseSync) {
   const prepare = (query: string) => {
@@ -33,7 +34,7 @@ function d1(db: DatabaseSync) {
 }
 
 const call = (path: string, init: RequestInit) =>
-  worker.fetch(new Request('http://x' + path, init), { DB: d1(sql) })
+  worker.fetch(new Request('http://x' + path, init), { DB: d1(sql), ALLOW_NEW_KEYS: allow })
 
 async function device() {
   vi.resetModules()
@@ -48,6 +49,7 @@ async function device() {
 
 beforeEach(() => {
   online = true
+  allow = 'true'
   sql = new DatabaseSync(':memory:')
   sql.exec(readFileSync('migrations/0001_init.sql', 'utf8'))
   vi.stubGlobal('fetch', async (path: string, init: RequestInit) => {
@@ -180,4 +182,20 @@ it('ders ve maç aynı anda çakışırsa ikisi de sorulur, son mod sorulmadan a
   expect(all.get('session:learn')).toEqual({ at: 'phone' })
   expect(all.get('session:play')).toEqual({ at: 'phone' })
   expect(all.get('session:app')).toEqual((await phone.loadAll()).get('session:app'))
+})
+
+it('yeni anahtar kapalıyken var olan anahtar her cihazda çalışır', async () => {
+  const { pc, phone } = await pair()
+  expect(await pc.canCreateKey()).toBe(true)
+  for (const value of ['false', '', undefined as unknown as string]) {
+    allow = value
+    expect(await pc.canCreateKey()).toBe(false)
+    expect(await (await device()).connect()).toBe('full')
+  }
+  await phone.save('session:learn', { at: 'phone-9' })
+  await phone.syncNow()
+  const tablet = await device()
+  expect(await tablet.connect(pc.useSync.getState().key!)).toBe('ok')
+  expect(await tablet.session()).toEqual({ at: 'phone-9' })
+  expect(sql.prepare('SELECT * FROM vaults').all()).toHaveLength(1)
 })

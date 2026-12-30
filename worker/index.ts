@@ -2,7 +2,11 @@ import type { D1Database } from '@cloudflare/workers-types'
 import { isUnion, normalizeKey } from '../src/core/sync.ts'
 import type { SyncRecord, SyncRequest, SyncResponse } from '../src/core/sync.ts'
 
-type Env = { DB: D1Database }
+type Env = {
+  DB: D1Database
+  /** "true" ise yeni eşitleme anahtarı oluşturulabilir. Var olan anahtarlar her durumda çalışır. */
+  ALLOW_NEW_KEYS?: string
+}
 
 /** Adres herkese açık; yabancıların veritabanını doldurmasını sınırlar. */
 const MAX_VAULTS = 10
@@ -82,11 +86,14 @@ export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const { pathname } = new URL(req.url)
     if (pathname !== '/api/sync' && pathname !== '/api/vault') return new Response('Not found', { status: 404 })
+    const open = env.ALLOW_NEW_KEYS === 'true'
+    if (req.method === 'GET' && pathname === '/api/vault') return json({ open })
     if (req.method !== 'POST') return json({ error: 'method' }, 405)
     const vault = await vaultOf(req)
     if (!vault) return json({ error: 'unknown-key' }, 401)
     if (pathname === '/api/sync') return sync(req, env.DB, vault)
 
+    if (!open) return json({ error: 'closed' }, 403)
     await env.DB.prepare(
       'INSERT OR IGNORE INTO vaults (hash, created_at) SELECT ?, ? WHERE (SELECT COUNT(*) FROM vaults) < ?',
     ).bind(vault, Date.now(), MAX_VAULTS).run()

@@ -1,13 +1,13 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { formatKey, normalizeKey } from '../../core/sync.ts'
-import { connect, disconnect, syncNow, useSync } from '../../storage/sync.ts'
+import { canCreateKey, connect, disconnect, syncNow, useSync } from '../../storage/sync.ts'
 import type { SyncStatus } from '../../storage/sync.ts'
 
 const PROBLEM: Partial<Record<SyncStatus, string>> = {
   offline: 'Bağlantı yok. İnternet gelince eşitlenecek.',
   error: 'Sunucu yanıt vermedi. Birazdan yeniden denenecek.',
   'unknown-key': 'Bu anahtar bulunamadı. Harfleri diğer cihazdakiyle karşılaştır.',
-  full: 'Sunucuda yeni anahtar için yer kalmadı.',
+  full: 'Sunucu yeni anahtar kabul etmiyor.',
 }
 
 export function SyncPanel() {
@@ -16,6 +16,11 @@ export function SyncPanel() {
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState<string | null>(null)
   const [leaving, setLeaving] = useState(false)
+
+  const [open, setOpen] = useState(false)
+  useEffect(() => {
+    if (!key) void canCreateKey().then(setOpen)
+  }, [key])
 
   const join = async (existing?: string) => {
     setBusy(true)
@@ -55,9 +60,15 @@ export function SyncPanel() {
   return (
     <section className="sync">
       <h2>Eşitleme</h2>
-      <p>İlerlemen şu an yalnızca bu cihazda. İlk cihazda anahtar oluştur, diğerinde o anahtarı gir.</p>
+      <p>
+        {open
+          ? 'İlerlemen şu an yalnızca bu cihazda. İlk cihazda anahtar oluştur, diğerinde o anahtarı gir.'
+          : 'İlerlemen bu cihazda kayıtlı. Eşitleme anahtarın varsa gir. Burada yeni anahtar verilmiyor.'}
+      </p>
       {problem && <p className="wrong" role="alert">{problem}</p>}
-      <button type="button" className="btn primary" disabled={busy} onClick={() => void join()}>Anahtar oluştur</button>
+      {open && (
+        <button type="button" className="btn primary" disabled={busy} onClick={() => void join()}>Anahtar oluştur</button>
+      )}
       <form
         onSubmit={(e) => {
           e.preventDefault()

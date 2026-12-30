@@ -21,7 +21,7 @@ Sıfırdan başlayan biri için kişisel satranç öğreticisi. Tek sayfa, koyu 
 ## Nasıl çalışır
 
 - Her hamle anında cihaza (IndexedDB) yazılır. Uygulama menüyle değil, kaldığın tahtayla açılır.
-- İki cihaz, hesap açmadan rastgele bir anahtarla eşitlenir. Sunucu anahtarın yalnızca özetini saklar.
+- İki cihaz, hesap açmadan rastgele bir anahtarla eşitlenir. Sunucu anahtarın yalnızca özetini saklar. Yayındaki sürümde yeni anahtar verilmez, bkz. [Cihazlar arası eşitleme](#cihazlar-arası-eşitleme).
 - Ders ve bulmacalar arayüzden ayrı veridir. Testler her adımın yasal, çözülebilir ve anlatımıyla uyumlu olduğunu denetler.
 - Şah + tek taş oyunsonlarında rakip, cihazda hesaplanan kesin bir tabloyla en uzun dayanan hamleyi oynar.
 
@@ -47,7 +47,21 @@ npm test        # testler
 npm run build   # dist/ klasörüne derler
 ```
 
-Kendi Cloudflare hesabında yayınlamak için `npx wrangler d1 create <ad>` ile bir veritabanı aç, adını ve kimliğini `wrangler.jsonc` dosyasına yaz, `npx wrangler d1 migrations apply <ad> --remote` çalıştır, sonra `npm run deploy`. Eşitleme dışındaki her şey sunucusuz da çalışır.
+## Cihazlar arası eşitleme
+
+Yukarıdaki adreste uygulamanın tamamını kullanabilirsin, ilerlemen kendi cihazında kalır. Yalnızca yeni eşitleme anahtarı oluşturmak kapalıdır, çünkü sunucu kişisel bir hesapta çalışıyor. Telefonunla bilgisayarını eşitlemek istersen uygulamayı kendi Cloudflare hesabında yayınla, ücretsiz plan yeterlidir:
+
+1. Repoyu indir, `npm install` ve `npx wrangler login` çalıştır.
+2. Veritabanını aç: `npx wrangler d1 create satranc-esitleme`
+3. `wrangler.jsonc` dosyasında şunları değiştir:
+   - `name`: uygulamanın adı, adresin bununla başlar
+   - `database_name` ve `database_id`: 2. adımın çıktısındaki değerler
+   - `ALLOW_NEW_KEYS`: `"true"`
+4. Tabloları kur: `npx wrangler d1 migrations apply satranc-esitleme --remote`
+5. Yayınla: `npm run deploy`
+6. Uygulamada **Öğren** menüsünün en altındaki **Eşitleme** bölümünden **Anahtar oluştur**'a bas, çıkan anahtarı diğer cihazda gir. iPhone'da anahtarı Safari'de değil, ana ekrana eklediğin uygulamanın içinde gir.
+
+Cihazlarını bağladıktan sonra `ALLOW_NEW_KEYS` değerini `"false"` yapıp yeniden yayınlarsan başkaları senin sunucunda anahtar oluşturamaz. Var olan anahtarlar çalışmaya devam eder. Açık bırakırsan sunucu en fazla 10 anahtar kabul eder.
 
 ## Kaynaklar
 

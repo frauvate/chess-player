@@ -99,6 +99,16 @@ export function syncNow(): Promise<void> {
   return running
 }
 
+/** Sunucu yeni anahtar veriyor mu? Ulaşılamazsa hayır sayılır. */
+export async function canCreateKey(): Promise<boolean> {
+  try {
+    const res = await fetch('/api/vault', { signal: AbortSignal.timeout(10_000) })
+    return res.ok && (await res.json()).open === true
+  } catch {
+    return false
+  }
+}
+
 /** Anahtarsız çağrı yeni anahtar üretir; anahtarla çağrı var olana bağlanır. */
 export async function connect(existing?: string): Promise<SyncStatus> {
   const key = existing ?? createKey()

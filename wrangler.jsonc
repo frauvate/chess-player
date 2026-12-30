@@ -3,6 +3,8 @@
   "name": "chess-player",
   "main": "worker/index.ts",
   "compatibility_date": "2026-12-29",
+  // "true" yapılırsa uygulamada yeni eşitleme anahtarı oluşturulabilir.
+  "vars": { "ALLOW_NEW_KEYS": "false" },
   // Dosyalar önce sunulur; yalnızca karşılığı olmayan istekler (/api/*) Worker'a düşer.
   "assets": { "directory": "./dist" },
   "d1_databases": [

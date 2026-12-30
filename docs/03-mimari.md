@@ -73,7 +73,7 @@ worker/       eşitleme API'si
 
 Arka plana geçerken gönderim garanti değildir. Bu yüzden asıl gönderim her değişiklikten sonra yapılır.
 
-Her tur önce çeker, sonra gönderir. Böylece başka cihazdaki oturum habersiz ezilmez. İlerleme kayıtları sunucuda birleştirilir, oturumda son yazan kazanır. Adres herkese açık olduğu için sunucu en fazla 10 anahtar kabul eder.
+Her tur önce çeker, sonra gönderir. Böylece başka cihazdaki oturum habersiz ezilmez. İlerleme kayıtları sunucuda birleştirilir, oturumda son yazan kazanır. Adres herkese açık olduğu için sunucu en fazla 10 anahtar kabul eder. `ALLOW_NEW_KEYS` "true" değilse yeni anahtar hiç verilmez; yayındaki sürümde kapalıdır.
 
 ### Kimlik
 
